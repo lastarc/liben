@@ -14,6 +14,17 @@ const app = new Hono<AppT>({
   strict: false,
 });
 
+const PLACEHOLDER_PNG = Uint8Array.from(
+  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=="),
+  (ch) => ch.charCodeAt(0),
+);
+app.get("/placeholder.png", (c) =>
+  c.body(PLACEHOLDER_PNG, 200, {
+    "Content-Type": "image/png",
+    "Cache-Control": "public, max-age=31536000, immutable",
+  }),
+);
+
 app.route("/v1", v1);
 app.route("/v2", v2);
 

@@ -63,8 +63,12 @@ v2.get("/~/:slug", async (c) => {
   <meta property="og:type" content="video.other">
   <meta property="og:url" content="${c.env.Host}/v2/~/${slug}">
   <meta property="og:title" content="${embed.data.title || ""}">
-  <meta property="og:image" content="${embed.data.thumbnail || `https://dummyimage.com/${embed.data.width}x${embed.data.height}/000000/fff&text=+`}">
+  <meta property="og:image" content="${embed.data.thumbnail || `${new URL(c.req.url).origin}/placeholder.png`}">
   <meta property="og:video" content="${embed.data.src}">
+  <meta property="og:video:secure_url" content="${embed.data.src}">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="${embed.data.width}">
+  <meta property="og:video:height" content="${embed.data.height}">
 </head>
 <body>
 </body>
