@@ -9,7 +9,7 @@ v1.get("/", async (c) => {
   const title = c.req.query("title") || "";
   const img =
     c.req.query("img") ||
-    `https://dummyimage.com/${width}x${height}/000000/fff&text=+`;
+    `${new URL(c.req.url).origin}/placeholder.png?w=${width}&h=${height}`;
 
   return c.html(`
 <!DOCTYPE html>
