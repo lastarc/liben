@@ -22,7 +22,7 @@ Example:
 v2 Usage:
 ---------
 
-/v2/<slug>
+/<slug>
 
 How to add a new embed:
 POST /v2/add
@@ -33,7 +33,7 @@ POST /v2/add
 
 <--
 {
-  "slug": "my-video-ffff"
+  "slug": "smug-otter-k7m2xd"
 }
 
   `.trim(),

@@ -1,8 +1,8 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { zValidator } from "@hono/zod-validator";
-import Haikunator from "haikunator";
 import { AppT } from "..";
+import { slug as newSlug } from "../slug";
 
 const EmbedSchema = z.object({
   src: z.string(),
@@ -12,18 +12,7 @@ const EmbedSchema = z.object({
   thumbnail: z.string().optional(),
 });
 
-const v2 = new Hono<
-  AppT & {
-    Variables: {
-      Haikunator: Haikunator;
-    };
-  }
->();
-
-v2.use(async (c, next) => {
-  c.set("Haikunator", new Haikunator());
-  return next();
-});
+const v2 = new Hono<AppT>();
 
 v2.get("/healthz", async (c) => {
   return c.text("OK");
@@ -31,13 +20,12 @@ v2.get("/healthz", async (c) => {
 
 v2.post("/add", zValidator("json", EmbedSchema), async (c) => {
   const body = await c.req.valid("json");
-  const slug = c.get("Haikunator").haikunate();
+  const slug = newSlug();
   await c.env.Slugs.put(slug, JSON.stringify(body));
   return c.json({ slug });
 });
 
-v2.get("/~/:slug", async (c) => {
-  const slug = c.req.param("slug");
+export async function embedPage(c: Context<AppT>, slug: string) {
   const data = await c.env.Slugs.get(slug);
   if (!data) {
     c.status(404);
@@ -61,7 +49,7 @@ v2.get("/~/:slug", async (c) => {
   <title>Embed</title>
   <!-- <link rel="alternate" type="application/json+oembed" href="${c.env.Host}/v2/${slug}/oembed.json"> -->
   <meta property="og:type" content="video.other">
-  <meta property="og:url" content="${c.env.Host}/v2/~/${slug}">
+  <meta property="og:url" content="${c.env.Host}/${slug}">
   <meta property="og:title" content="${embed.data.title || ""}">
   <meta property="og:image" content="${embed.data.thumbnail || `${new URL(c.req.url).origin}/placeholder.png?w=${embed.data.width}&h=${embed.data.height}`}">
   <meta property="og:video" content="${embed.data.src}">
@@ -74,7 +62,10 @@ v2.get("/~/:slug", async (c) => {
 </body>
 </html>
   `);
-});
+}
+
+// Links posted before the short /:slug route.
+v2.get("/~/:slug", (c) => embedPage(c, c.req.param("slug")));
 
 v2.get("/~/:slug/oembed.json", async (c) => {
   const slug = c.req.param("slug");

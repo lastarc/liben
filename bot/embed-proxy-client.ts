@@ -36,7 +36,7 @@ class EmbedProxyClient {
       }),
     });
     const json = (await res.json()) as { slug: string };
-    return `${this.endpoint}/v2/~/${json.slug}`;
+    return `${this.endpoint}/${json.slug}`;
   }
 }
 

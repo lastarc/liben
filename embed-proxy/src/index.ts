@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import v1 from "./v1";
-import v2 from "./v2";
+import v2, { embedPage } from "./v2";
 import info from "./info";
 import { blackPng } from "./placeholder";
 
@@ -39,5 +39,9 @@ app.get("/", (c) => {
 
   return info(c);
 });
+
+app.get("/:slug{[a-z]+-[a-z]+-[0-9a-z]+}", (c) =>
+  embedPage(c, c.req.param("slug")),
+);
 
 export default app;
